@@ -1,0 +1,61 @@
+# Wdrożenie produkcyjne: docker compose up -d --build
+# Konfiguracja w pliku .env (wzór: .env.example).
+x-app: &app
+  build: .
+  image: onlyreporter:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DATABASE_URL: mysql+pymysql://onlyreporter:${MYSQL_PASSWORD}@mysql:3306/onlyreporter
+    REDIS_URL: redis://redis:6379/0
+  volumes:
+    - data:/data
+    - models:/models
+  depends_on:
+    mysql: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  api:
+    <<: *app
+    ports: ["${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8000}:8000"]
+  worker:
+    <<: *app
+    command: ["python", "-m", "worker.runner"]
+    deploy:
+      replicas: ${WORKER_REPLICAS:-1}
+  retention:
+    <<: *app
+    command: ["python", "-m", "worker.retention"]
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: onlyreporter
+      MYSQL_USER: onlyreporter
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  # HTTPS z automatycznym certyfikatem: docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command: ["caddy", "reverse-proxy", "--from", "${DOMAIN:-localhost}", "--to", "api:8000"]
+    volumes: [caddy:/data]
+    depends_on: [api]
+
+volumes:
+  data:
+  models:
+  mysql:
+  caddy:

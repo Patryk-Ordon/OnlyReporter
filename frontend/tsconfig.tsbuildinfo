@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/auth.tsx","./src/format.ts","./src/main.tsx","./src/usepoll.ts","./src/pages/account.tsx","./src/pages/adminlogs.tsx","./src/pages/adminusers.tsx","./src/pages/jobdetail.tsx","./src/pages/jobs.tsx","./src/pages/login.tsx","./src/pages/newjob.tsx","./src/pages/reporters.tsx","./src/pages/statistics.tsx"],"version":"5.7.3"}

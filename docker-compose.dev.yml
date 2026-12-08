@@ -1,0 +1,17 @@
+# Tylko usługi pomocnicze do pracy lokalnej (API, worker i frontend uruchamiane z hosta).
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: onlyreporter
+      MYSQL_USER: onlyreporter
+      MYSQL_PASSWORD: onlyreporter
+      MYSQL_ROOT_PASSWORD: root-dev-only
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports: ["127.0.0.1:3306:3306"]
+    volumes: [mysql-dev:/var/lib/mysql]
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+volumes:
+  mysql-dev:

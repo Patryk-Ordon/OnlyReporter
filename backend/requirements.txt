@@ -1,0 +1,17 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+sqlalchemy==2.0.36
+pymysql==1.1.1
+cryptography==44.0.0
+pydantic-settings==2.7.1
+argon2-cffi==23.1.0
+pyotp==2.9.0
+qrcode[pil]==8.0
+pyjwt==2.10.1
+redis==5.2.1
+numpy<2.3
+opencv-python-headless==4.10.0.84
+huggingface_hub==0.27.1
+faster-whisper==1.1.1
+rapidocr_onnxruntime==1.4.4
